@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Today from './Today'
 
 const tabs = ['Today', 'Roadmap', 'Vault', 'PYQs', 'Mocks']
 
@@ -22,7 +23,7 @@ export default function App() {
       </nav>
       <main className="flex-1 p-6 pb-20">
         <h1 className="text-2xl font-bold">{active}</h1>
-        <p className="mt-2 text-slate-500">Coming soon.</p>
+        {active === 'Today' ? <Today /> : <p className="mt-2 text-slate-500">Coming soon.</p>}
       </main>
     </div>
   )
