@@ -13,9 +13,9 @@ export default defineSchema({
     userId: v.id('users'),
     sectionId: v.string(),
     name: v.string(),
-    doneOn: v.string(), // date you finished it, YYYY-MM-DD
+    doneOn: v.string(),
   }).index('by_user', ['userId']),
-    files: defineTable({
+  files: defineTable({
     userId: v.id('users'),
     storageId: v.id('_storage'),
     name: v.string(),
