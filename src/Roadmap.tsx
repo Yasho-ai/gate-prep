@@ -9,12 +9,18 @@ const fmt = (s: string) =>
   new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 const pct = (done: number, total: number) => (total === 0 ? 0 : Math.round((done / total) * 100))
 
-const phases = [
-  { name: '1. Learning', startBefore: null, endBefore: 91, goal: 'Cover new topics. Take topic and subject tests.' },
-  { name: '2. Revision', startBefore: 90, endBefore: 61, goal: 'Revise weak topics. Build formula sheets.' },
-  { name: '3. Mock tests', startBefore: 60, endBefore: 31, goal: 'Take full 3-hour mocks. Analyse every mistake.' },
-  { name: 'Locked', startBefore: 30, endBefore: 0, goal: 'No new topics. Revise and rest.' },
-]
+type DateKey = 'learnStart' | 'learnEnd' | 'revStart' | 'revEnd' | 'mockStart' | 'mockEnd'
+type S = {
+  start: string
+  year: string
+  hours: string
+  learnStart?: string
+  learnEnd?: string
+  revStart?: string
+  revEnd?: string
+  mockStart?: string
+  mockEnd?: string
+}
 
 export default function Roadmap() {
   const topics = useQuery(api.topics.list)
@@ -32,34 +38,54 @@ export default function Roadmap() {
     return <p className="mt-4 text-slate-500">Loading...</p>
   }
 
-  const s0 = settings ?? { start: today, year: '2028', hours: '1.5', learnStart: undefined, learnEnd: undefined }
-  const exam = Date.parse(`${s0.year}-02-01`)
+  const s: S = { start: today, year: '2028', hours: '1.5', ...(settings ?? {}) }
+  const exam = Date.parse(`${s.year}-02-01`)
   const daysLeft = Math.max(0, Math.round((exam - Date.parse(today)) / DAY))
-  const totalAll = sections.reduce((n, s) => n + s.topics.length, 0)
-  const doneAll = sections.reduce((n, s) => n + s.topics.filter((t) => doneNames.has(t)).length, 0)
+  const totalAll = sections.reduce((n, x) => n + x.topics.length, 0)
+  const doneAll = sections.reduce((n, x) => n + x.topics.filter((t) => doneNames.has(t)).length, 0)
 
-  const learnStart = s0.learnStart ?? s0.start
-  const learnEnd = s0.learnEnd ?? iso(new Date(exam - 91 * DAY))
+  const before = (days: number) => iso(new Date(exam - days * DAY))
 
-  const windows = phases.map((p, i) => ({
-    ...p,
-    start: i === 0 ? learnStart : iso(new Date(exam - (p.startBefore as number) * DAY)),
-    end: i === 0 ? learnEnd : iso(new Date(exam - p.endBefore * DAY)),
-  }))
-  const currentIndex = windows.findIndex((w) => today >= w.start && today <= w.end)
-  const current = windows[currentIndex === -1 ? 0 : currentIndex]
+  // Editable phases use saved dates, or the default windows
+  const phases = [
+    {
+      name: '1. Learning',
+      goal: 'Cover new topics. Take topic and subject tests.',
+      start: s.learnStart ?? s.start,
+      end: s.learnEnd ?? before(91),
+      keys: { start: 'learnStart', end: 'learnEnd' } as const,
+    },
+    {
+      name: '2. Revision',
+      goal: 'Revise weak topics. Build formula sheets.',
+      start: s.revStart ?? before(90),
+      end: s.revEnd ?? before(61),
+      keys: { start: 'revStart', end: 'revEnd' } as const,
+    },
+    {
+      name: '3. Mock tests',
+      goal: 'Take full 3-hour mocks. Analyse every mistake.',
+      start: s.mockStart ?? before(60),
+      end: s.mockEnd ?? before(31),
+      keys: { start: 'mockStart', end: 'mockEnd' } as const,
+    },
+    {
+      name: 'Locked',
+      goal: 'No new topics. Revise and rest.',
+      start: before(30),
+      end: before(0),
+      keys: null,
+    },
+  ]
+
+  const currentIndex = phases.findIndex((p) => today >= p.start && today <= p.end)
+  const current = phases[currentIndex === -1 ? 0 : currentIndex]
+
+  const saveDate = (key: DateKey, value: string) => {
+    saveSettings({ [key]: value } as Partial<Record<DateKey, string>>)
+  }
 
   const q = search.trim().toLowerCase()
-
-  const saveLearn = (field: 'learnStart' | 'learnEnd', value: string) => {
-    saveSettings({
-      start: s0.start,
-      year: s0.year,
-      hours: s0.hours,
-      learnStart: field === 'learnStart' ? value : learnStart,
-      learnEnd: field === 'learnEnd' ? value : learnEnd,
-    })
-  }
 
   return (
     <div className="mt-4 max-w-3xl space-y-6">
@@ -81,24 +107,24 @@ export default function Roadmap() {
 
       <section className="space-y-2">
         <h3 className="text-sm font-semibold">Phases</h3>
-        {windows.map((w, i) => (
+        {phases.map((p, i) => (
           <div
-            key={w.name}
+            key={p.name}
             className={`rounded border p-3 ${i === currentIndex ? 'border-2 border-blue-600 bg-blue-50' : 'bg-white'}`}
           >
             <p className="font-semibold">
-              {w.name} {i === currentIndex && <span className="text-sm text-blue-600">(you are here)</span>}
+              {p.name} {i === currentIndex && <span className="text-sm text-blue-600">(you are here)</span>}
             </p>
-            <p className="text-sm text-slate-600">{w.goal}</p>
-            {i === 0 ? (
+            <p className="text-sm text-slate-600">{p.goal}</p>
+            {p.keys ? (
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="text-xs text-slate-500">
                   Start date
                   <input
                     type="date"
                     className="mt-1 block w-full rounded border p-2 text-sm text-slate-900"
-                    value={learnStart}
-                    onChange={(e) => saveLearn('learnStart', e.target.value)}
+                    value={p.start}
+                    onChange={(e) => saveDate(p.keys!.start, e.target.value)}
                   />
                 </label>
                 <label className="text-xs text-slate-500">
@@ -106,13 +132,13 @@ export default function Roadmap() {
                   <input
                     type="date"
                     className="mt-1 block w-full rounded border p-2 text-sm text-slate-900"
-                    value={learnEnd}
-                    onChange={(e) => saveLearn('learnEnd', e.target.value)}
+                    value={p.end}
+                    onChange={(e) => saveDate(p.keys!.end, e.target.value)}
                   />
                 </label>
               </div>
             ) : (
-              <p className="mt-1 text-xs text-slate-500">{fmt(w.start)} to {fmt(w.end)}</p>
+              <p className="mt-1 text-xs text-slate-500">{fmt(p.start)} to {fmt(p.end)}</p>
             )}
           </div>
         ))}
@@ -126,22 +152,22 @@ export default function Roadmap() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        {sections.map((s) => {
-          const matches = s.topics.filter(
-            (t) => !q || t.toLowerCase().includes(q) || s.name.toLowerCase().includes(q),
+        {sections.map((x) => {
+          const matches = x.topics.filter(
+            (t) => !q || t.toLowerCase().includes(q) || x.name.toLowerCase().includes(q),
           )
           if (matches.length === 0) return null
-          const done = s.topics.filter((t) => doneNames.has(t)).length
-          const isOpen = openId === s.id || q !== ''
+          const done = x.topics.filter((t) => doneNames.has(t)).length
+          const isOpen = openId === x.id || q !== ''
           return (
-            <div key={s.id} className="rounded border bg-white">
-              <button className="w-full p-3 text-left" onClick={() => setOpenId(isOpen && !q ? null : s.id)}>
+            <div key={x.id} className="rounded border bg-white">
+              <button className="w-full p-3 text-left" onClick={() => setOpenId(isOpen && !q ? null : x.id)}>
                 <div className="flex justify-between">
-                  <span className="text-sm font-semibold">{s.name}</span>
-                  <span className="text-sm">{pct(done, s.topics.length)}%</span>
+                  <span className="text-sm font-semibold">{x.name}</span>
+                  <span className="text-sm">{pct(done, x.topics.length)}%</span>
                 </div>
                 <div className="mt-2 h-1.5 w-full rounded bg-slate-200">
-                  <div className="h-1.5 rounded bg-green-600" style={{ width: `${pct(done, s.topics.length)}%` }} />
+                  <div className="h-1.5 rounded bg-green-600" style={{ width: `${pct(done, x.topics.length)}%` }} />
                 </div>
               </button>
               {isOpen && (
@@ -156,7 +182,9 @@ export default function Roadmap() {
                             className="mt-0.5"
                             checked={checked}
                             onChange={() =>
-                              checked ? unmark({ name: t }) : markDone({ sectionId: s.id, name: t, doneOn: today })
+                              checked
+                                ? unmark({ name: t })
+                                : markDone({ sectionId: x.id, name: t, doneOn: today })
                             }
                           />
                           <span className={`text-xs ${checked ? 'text-slate-400 line-through' : ''}`}>{t}</span>

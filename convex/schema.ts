@@ -10,6 +10,10 @@ export default defineSchema({
     hours: v.string(),
     learnStart: v.optional(v.string()),
     learnEnd: v.optional(v.string()),
+    revStart: v.optional(v.string()),
+    revEnd: v.optional(v.string()),
+    mockStart: v.optional(v.string()),
+    mockEnd: v.optional(v.string()),
   }).index('by_user', ['userId']),
   topics: defineTable({
     userId: v.id('users'),
