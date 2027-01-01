@@ -3,6 +3,7 @@ import Today from './Today'
 import Roadmap from './Roadmap'
 import Vault from './Vault'
 import PYQs from './PYQs'
+import Mocks from './Mocks'
 
 const tabs = ['Today', 'Roadmap', 'Vault', 'PYQs', 'Mocks']
 
@@ -30,7 +31,7 @@ export default function App() {
         {active === 'Roadmap' && <Roadmap />}
         {active === 'Vault' && <Vault />}
         {active === 'PYQs' && <PYQs />}
-        {active === 'Mocks' && <p className="mt-2 text-slate-500">Coming soon.</p>}
+        {active === 'Mocks' && <Mocks />}
       </main>
     </div>
   )
