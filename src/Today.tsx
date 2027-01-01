@@ -1,3 +1,4 @@
+import Reviews from './Reviews'
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '../convex/_generated/api'
 
@@ -28,6 +29,7 @@ export default function Today() {
       <label className="block">Daily study hours
         <input type="number" step="0.5" className={box} value={data.hours} onChange={(e) => save({ ...data, hours: e.target.value })} />
       </label>
+      <Reviews />
     </div>
   )
 }
