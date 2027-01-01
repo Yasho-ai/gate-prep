@@ -3,6 +3,7 @@ import { useMutation, useQuery } from 'convex/react'
 import { api } from '../convex/_generated/api'
 
 const filters = ['All', 'Pass 1', 'Pass 2 (Wrong)', 'Pass 3 (Timed)', 'Mistake Log']
+const passes = ['Pass 1', 'Pass 2 (Wrong)', 'Pass 3 (Timed)']
 const tags = ['Concept', 'Formula', 'Silly', 'Time']
 
 export default function PYQs() {
@@ -11,7 +12,6 @@ export default function PYQs() {
   const setTag = useMutation(api.pyqs.setTag)
   const [filter, setFilter] = useState('All')
   const [topic, setTopic] = useState('')
-  const [question, setQuestion] = useState('')
   const [pass, setPass] = useState('Pass 1')
 
   if (pyqs === undefined) return <p className="mt-4">Loading...</p>
@@ -29,7 +29,7 @@ export default function PYQs() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`rounded px-3 py-1 text-sm ${filter === f ? 'bg-blue-600 text-white' : 'bg-white border'}`}
+            className={`rounded px-3 py-1 text-sm ${filter === f ? 'bg-blue-600 text-white' : 'border bg-white'}`}
           >
             {f}
           </button>
@@ -37,27 +37,35 @@ export default function PYQs() {
       </div>
 
       <div className="space-y-2 rounded bg-white p-3">
-        <input className="w-full rounded border p-2" placeholder="Topic, e.g. Deadlock" value={topic} onChange={(e) => setTopic(e.target.value)} />
-        <input className="w-full rounded border p-2" placeholder="Question number or short text" value={question} onChange={(e) => setQuestion(e.target.value)} />
+        <input
+          className="w-full rounded border p-2"
+          placeholder="Topic, e.g. Deadlock"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+        />
         <select className="w-full rounded border p-2" value={pass} onChange={(e) => setPass(e.target.value)}>
-          {filters.slice(1, 4).map((p) => <option key={p}>{p}</option>)}
+          {passes.map((p) => (
+            <option key={p}>{p}</option>
+          ))}
         </select>
         <button
           className="rounded bg-blue-600 px-4 py-2 text-white"
           onClick={() => {
-            if (!topic.trim() || !question.trim()) return
-            add({ topic: topic.trim(), question: question.trim(), pass, wrong: pass === 'Pass 2 (Wrong)' })
-            setQuestion('')
+            if (!topic.trim()) return
+            add({ topic: topic.trim(), question: 'PYQ', pass, wrong: pass === 'Pass 2 (Wrong)' })
+            setTopic('')
           }}
         >
-          Add question
+          Add PYQ
         </button>
       </div>
 
       <ul className="space-y-2">
         {shown.map((q) => (
           <li key={q._id} className="rounded bg-white p-3">
-            <p><b>{q.topic}</b> · {q.question} · <span className="text-slate-500">{q.pass}</span></p>
+            <p>
+              <b>{q.topic}</b> <span className="text-slate-500">({q.pass})</span>
+            </p>
             <div className="mt-2 flex flex-wrap gap-1">
               {tags.map((t) => (
                 <button
@@ -71,7 +79,7 @@ export default function PYQs() {
             </div>
           </li>
         ))}
-        {shown.length === 0 && <p className="text-slate-500">No questions here yet.</p>}
+        {shown.length === 0 && <p className="text-slate-500">No PYQs here yet.</p>}
       </ul>
     </div>
   )
