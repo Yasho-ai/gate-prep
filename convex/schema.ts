@@ -30,5 +30,6 @@ export default defineSchema({
     pass: v.string(),
     wrong: v.boolean(),
     errorTag: v.optional(v.string()),
+    marks: v.optional(v.number()),
   }).index('by_user', ['userId']),
 })
