@@ -13,18 +13,27 @@ function FileLink({ storageId, name }: { storageId: any; name: string }) {
   )
 }
 
-function Box({ title, files }: { title: string; files: any[] }) {
+function SubContainer({ title, files }: { title: string; files: any[] }) {
+  const [open, setOpen] = useState(false)
   return (
-    <div className="rounded bg-white p-3">
-      <h2 className="mb-2 font-semibold">{title} ({files.length})</h2>
-      {files.length === 0 && <p className="text-sm text-slate-500">No files yet.</p>}
-      <ul className="space-y-1">
-        {files.map((f) => (
-          <li key={f._id}>
-            <FileLink storageId={f.storageId} name={f.name} />
-          </li>
-        ))}
-      </ul>
+    <div className="rounded border bg-white">
+      <button
+        className="flex w-full justify-between p-3 text-left font-semibold"
+        onClick={() => setOpen(!open)}
+      >
+        <span>{title}</span>
+        <span className="text-sm text-slate-500">{files.length} {open ? '▲' : '▼'}</span>
+      </button>
+      {open && (
+        <ul className="space-y-1 border-t p-3">
+          {files.length === 0 && <li className="text-sm text-slate-500">No files yet.</li>}
+          {files.map((f) => (
+            <li key={f._id}>
+              <FileLink storageId={f.storageId} name={f.name} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
@@ -69,15 +78,15 @@ export default function Vault() {
 
   return (
     <div className="mt-4 max-w-xl space-y-6">
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Box title="Notes" files={byCategory('Notes')} />
-        <Box title="Theory" files={byCategory('Theory')} />
-        <Box title="PYQs" files={byCategory('PYQs')} />
-        <Box title="All" files={files} />
+      <section className="space-y-3 rounded bg-slate-100 p-3">
+        <h2 className="text-lg font-bold">Stored</h2>
+        <SubContainer title="Notes" files={byCategory('Notes')} />
+        <SubContainer title="Theory" files={byCategory('Theory')} />
+        <SubContainer title="PYQs" files={byCategory('PYQs')} />
       </section>
 
-      <section className="space-y-3 rounded bg-white p-3">
-        <h2 className="font-semibold">Upload</h2>
+      <section className="space-y-3 rounded bg-slate-100 p-3">
+        <h2 className="text-lg font-bold">Uploaded</h2>
 
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
@@ -92,7 +101,7 @@ export default function Vault() {
         </div>
 
         <input
-          className="w-full rounded border p-2"
+          className="w-full rounded border bg-white p-2"
           placeholder="Name of the file"
           value={name}
           onChange={(e) => setName(e.target.value)}
