@@ -8,6 +8,8 @@ export default defineSchema({
     start: v.string(),
     year: v.string(),
     hours: v.string(),
+    learnStart: v.optional(v.string()),
+    learnEnd: v.optional(v.string()),
   }).index('by_user', ['userId']),
   topics: defineTable({
     userId: v.id('users'),
