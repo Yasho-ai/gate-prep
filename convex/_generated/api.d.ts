@@ -11,6 +11,7 @@
 import type * as auth from "../auth.js";
 import type * as settings from "../settings.js";
 import type * as syllabus from "../syllabus.js";
+import type * as topics from "../topics.js";
 import type * as users from "../users.js";
 
 import type {
@@ -23,6 +24,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   settings: typeof settings;
   syllabus: typeof syllabus;
+  topics: typeof topics;
   users: typeof users;
 }>;
 
