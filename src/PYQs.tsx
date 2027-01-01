@@ -3,7 +3,6 @@ import { useMutation, useQuery } from 'convex/react'
 import { api } from '../convex/_generated/api'
 
 const filters = ['All', 'Pass 1', 'Pass 2 (Wrong)', 'Pass 3 (Timed)', 'Mistake Log']
-const passes = ['Pass 1', 'Pass 2 (Wrong)', 'Pass 3 (Timed)']
 const tags = ['Concept', 'Formula', 'Silly', 'Time']
 
 export default function PYQs() {
@@ -11,8 +10,6 @@ export default function PYQs() {
   const add = useMutation(api.pyqs.add)
   const setTag = useMutation(api.pyqs.setTag)
   const [filter, setFilter] = useState('All')
-  const [topic, setTopic] = useState('')
-  const [pass, setPass] = useState('Pass 1')
 
   if (pyqs === undefined) return <p className="mt-4">Loading...</p>
 
@@ -36,29 +33,15 @@ export default function PYQs() {
         ))}
       </div>
 
-      <div className="space-y-2 rounded bg-white p-3">
-        <input
-          className="w-full rounded border p-2"
-          placeholder="Topic, e.g. Deadlock"
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-        />
-        <select className="w-full rounded border p-2" value={pass} onChange={(e) => setPass(e.target.value)}>
-          {passes.map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <button
-          className="rounded bg-blue-600 px-4 py-2 text-white"
-          onClick={() => {
-            if (!topic.trim()) return
-            add({ topic: topic.trim(), question: 'PYQ', pass, wrong: pass === 'Pass 2 (Wrong)' })
-            setTopic('')
-          }}
-        >
-          Add PYQ
-        </button>
-      </div>
+      <button
+        className="rounded bg-blue-600 px-4 py-3 text-white"
+        onClick={() => {
+          const n = pyqs.length + 1
+          add({ topic: `PYQ ${n}`, question: 'PYQ', pass: 'Pass 1', wrong: false })
+        }}
+      >
+        + Add PYQ
+      </button>
 
       <ul className="space-y-2">
         {shown.map((q) => (
