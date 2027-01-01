@@ -1,4 +1,4 @@
-import { mutation, query, type QueryCtx } from './_generated/server'
+import { mutation, query } from './_generated/server'
 import { getAuthUserId } from '@convex-dev/auth/server'
 import { v } from 'convex/values'
 
@@ -7,7 +7,10 @@ export const list = query({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx)
     if (!userId) return []
-    return await ctx.db.query('topics').withIndex('by_user', (q) => q.eq('userId', userId)).collect()
+    return await ctx.db
+      .query('topics')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .collect()
   },
 })
 
