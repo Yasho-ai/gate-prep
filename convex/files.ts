@@ -12,7 +12,12 @@ export const generateUploadUrl = mutation({
 })
 
 export const saveFile = mutation({
-  args: { storageId: v.id('_storage'), name: v.string(), type: v.string() },
+  args: {
+    storageId: v.id('_storage'),
+    name: v.string(),
+    type: v.string(),
+    category: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx)
     if (!userId) throw new Error('Please sign in')

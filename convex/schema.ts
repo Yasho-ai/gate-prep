@@ -20,6 +20,7 @@ export default defineSchema({
     storageId: v.id('_storage'),
     name: v.string(),
     type: v.string(),
+    category: v.optional(v.string()),
     summary: v.optional(v.string()),
   }).index('by_user', ['userId']),
   pyqs: defineTable({
