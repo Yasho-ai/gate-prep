@@ -10,8 +10,8 @@
 
 import type * as auth from "../auth.js";
 import type * as files from "../files.js";
+import type * as pyqs from "../pyqs.js";
 import type * as settings from "../settings.js";
-import type * as summarize from "../summarize.js";
 import type * as syllabus from "../syllabus.js";
 import type * as topics from "../topics.js";
 import type * as users from "../users.js";
@@ -25,8 +25,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   files: typeof files;
+  pyqs: typeof pyqs;
   settings: typeof settings;
-  summarize: typeof summarize;
   syllabus: typeof syllabus;
   topics: typeof topics;
   users: typeof users;

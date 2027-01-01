@@ -22,4 +22,12 @@ export default defineSchema({
     type: v.string(),
     summary: v.optional(v.string()),
   }).index('by_user', ['userId']),
+  pyqs: defineTable({
+    userId: v.id('users'),
+    topic: v.string(),
+    question: v.string(),
+    pass: v.string(),
+    wrong: v.boolean(),
+    errorTag: v.optional(v.string()),
+  }).index('by_user', ['userId']),
 })

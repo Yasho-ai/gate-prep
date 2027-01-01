@@ -1,7 +1,8 @@
-import Vault from './Vault'
 import { useState } from 'react'
 import Today from './Today'
 import Roadmap from './Roadmap'
+import Vault from './Vault'
+import PYQs from './PYQs'
 
 const tabs = ['Today', 'Roadmap', 'Vault', 'PYQs', 'Mocks']
 
@@ -25,7 +26,11 @@ export default function App() {
       </nav>
       <main className="flex-1 p-6 pb-20">
         <h1 className="text-2xl font-bold">{active}</h1>
-        {active === 'Today' ? <Today /> : active === 'Roadmap' ? <Roadmap /> : active === 'Vault' ? <Vault /> : <p className="mt-2 text-slate-500">Coming soon.</p>}
+        {active === 'Today' && <Today />}
+        {active === 'Roadmap' && <Roadmap />}
+        {active === 'Vault' && <Vault />}
+        {active === 'PYQs' && <PYQs />}
+        {active === 'Mocks' && <p className="mt-2 text-slate-500">Coming soon.</p>}
       </main>
     </div>
   )
