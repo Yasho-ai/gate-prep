@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'convex/react'
 import { api } from '../convex/_generated/api'
 import { sections } from '../convex/syllabus'
+import Panel from './Panel'
 
 const DAY = 86400000
 const iso = (d: Date) => d.toLocaleDateString('en-CA')
@@ -9,7 +10,6 @@ const fmt = (s: string) =>
   new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 const pct = (done: number, total: number) => (total === 0 ? 0 : Math.round((done / total) * 100))
 
-// Days before the exam when each phase starts (null = your start date) and ends
 const phases = [
   { name: 'Learning', startBefore: null, endBefore: 91, goal: 'Cover new topics. Take topic and subject tests.' },
   { name: 'Revision', startBefore: 90, endBefore: 61, goal: 'Revise weak topics. Build formula sheets.' },
@@ -49,138 +49,113 @@ export default function Roadmap() {
   const q = search.trim().toLowerCase()
 
   return (
-    <div className="mt-4 max-w-2xl space-y-8">
-      {/* Layer 1: header */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-4xl font-bold text-slate-900">{daysLeft}</p>
-          <p className="text-sm text-slate-500">days to the exam</p>
-        </div>
-        <div className="min-w-[180px] flex-1 sm:max-w-xs">
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-500">Syllabus</span>
-            <span className="font-medium text-slate-900">{doneAll} of {totalAll} topics</span>
-          </div>
-          <div className="mt-2 h-2 w-full rounded-full bg-slate-200">
-            <div className="h-2 rounded-full bg-slate-900" style={{ width: `${pct(doneAll, totalAll)}%` }} />
-          </div>
-        </div>
-      </header>
+    <div className="mt-4 grid max-w-4xl grid-cols-1 gap-3 md:grid-cols-3">
+      <Panel title="Days to exam" className="md:col-span-1">
+        <p className="text-5xl font-bold">{daysLeft}</p>
+        <p className="mt-1 text-xs text-slate-500">Target: 1 Feb {settings?.year ?? '2028'}</p>
+      </Panel>
 
-      {/* Layer 2: current phase */}
-      <section className="rounded-lg border bg-white p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Current phase</p>
-        <h2 className="mt-1 text-xl font-semibold text-slate-900">{current.name}</h2>
-        <p className="mt-1 text-sm text-slate-600">{current.goal}</p>
-        <p className="mt-3 text-xs text-slate-500">
+      <Panel title="Syllabus done" className="md:col-span-1">
+        <p className="text-5xl font-bold">{pct(doneAll, totalAll)}%</p>
+        <p className="mt-1 text-xs text-slate-500">{doneAll} of {totalAll} topics</p>
+      </Panel>
+
+      <Panel title="Current phase" tone="olive" className="md:col-span-1">
+        <p className="text-2xl font-bold">{current.name}</p>
+        <p className="mt-2 text-xs text-sage">{current.goal}</p>
+        <p className="mt-3 text-[11px] text-sage/80">
           {fmt(current.start)} to {fmt(current.end)}
         </p>
-      </section>
+      </Panel>
 
-      {/* Layer 3: timeline */}
-      <section>
-        <h3 className="mb-3 text-sm font-semibold text-slate-900">Timeline</h3>
-        <ol className="divide-y rounded-lg border bg-white">
+      <Panel title="Timeline" className="md:col-span-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {windows.map((w, i) => {
             const isCurrent = i === currentIndex
-            const isPast = currentIndex !== -1 && i < currentIndex
             return (
-              <li key={w.name} className="flex items-center justify-between gap-3 p-4">
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      isCurrent ? 'bg-slate-900' : isPast ? 'bg-slate-400' : 'bg-slate-200'
-                    }`}
-                  />
-                  <span className={`text-sm ${isCurrent ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
-                    {w.name}
-                  </span>
-                </div>
-                <span className="text-xs text-slate-500">
+              <div
+                key={w.name}
+                className={`rounded-sm border p-3 ${isCurrent ? 'border-olive bg-sage' : 'border-line'}`}
+              >
+                <p className="text-sm font-semibold">{w.name}</p>
+                <p className="mt-1 text-[11px] text-slate-500">
                   {fmt(w.start)} to {fmt(w.end)}
-                </span>
-              </li>
+                </p>
+              </div>
             )
           })}
-        </ol>
-      </section>
-
-      {/* Layer 4 and 5: subjects and topics */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold text-slate-900">Subjects</h3>
-          <input
-            className="w-full rounded-md border px-3 py-1.5 text-sm sm:w-64"
-            placeholder="Search topics"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
         </div>
+      </Panel>
 
-        {sections.map((s) => {
-          const matches = s.topics.filter(
-            (t) => !q || t.toLowerCase().includes(q) || s.name.toLowerCase().includes(q),
-          )
-          if (matches.length === 0) return null
+      <Panel title="Subjects" className="md:col-span-3">
+        <input
+          className="mb-3 w-full rounded-sm border border-line bg-white px-3 py-2 text-sm"
+          placeholder="Search topics"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
 
-          const done = s.topics.filter((t) => doneNames.has(t)).length
-          const isOpen = openId === s.id || q !== ''
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          {sections.map((s) => {
+            const matches = s.topics.filter(
+              (t) => !q || t.toLowerCase().includes(q) || s.name.toLowerCase().includes(q),
+            )
+            if (matches.length === 0) return null
 
-          return (
-            <div key={s.id} className="rounded-lg border bg-white">
-              <button
-                className="w-full p-4 text-left"
-                onClick={() => setOpenId(isOpen && !q ? null : s.id)}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium text-slate-900">
-                      {s.name}
-                      {s.track === 'daily' && (
-                        <span className="ml-2 text-xs font-normal text-slate-500">Every day</span>
-                      )}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {done} of {s.topics.length} done
-                    </p>
+            const done = s.topics.filter((t) => doneNames.has(t)).length
+            const isOpen = openId === s.id || q !== ''
+
+            return (
+              <div key={s.id} className="rounded-sm border border-line bg-white md:col-span-1">
+                <button
+                  className="w-full p-3 text-left"
+                  onClick={() => setOpenId(isOpen && !q ? null : s.id)}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold">{s.name}</p>
+                      <p className="text-[11px] uppercase tracking-wide text-slate-500">
+                        {s.track === 'daily' ? 'Every day' : 'Core'} · {done}/{s.topics.length}
+                      </p>
+                    </div>
+                    <span className="text-lg font-bold">{pct(done, s.topics.length)}%</span>
                   </div>
-                  <span className="text-sm font-medium text-slate-900">{pct(done, s.topics.length)}%</span>
-                </div>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-slate-200">
-                  <div className="h-1.5 rounded-full bg-slate-900" style={{ width: `${pct(done, s.topics.length)}%` }} />
-                </div>
-              </button>
+                  <div className="mt-2 h-1.5 w-full bg-slate-200">
+                    <div className="h-1.5 bg-olive" style={{ width: `${pct(done, s.topics.length)}%` }} />
+                  </div>
+                </button>
 
-              {isOpen && (
-                <ul className="divide-y border-t">
-                  {matches.map((t) => {
-                    const checked = doneNames.has(t)
-                    return (
-                      <li key={t}>
-                        <label className="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-slate-50">
-                          <input
-                            type="checkbox"
-                            className="mt-0.5 h-4 w-4 accent-slate-900"
-                            checked={checked}
-                            onChange={() =>
-                              checked
-                                ? unmark({ name: t })
-                                : markDone({ sectionId: s.id, name: t, doneOn: today })
-                            }
-                          />
-                          <span className={`text-sm ${checked ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
-                            {t}
-                          </span>
-                        </label>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </div>
-          )
-        })}
-      </section>
+                {isOpen && (
+                  <ul className="divide-y border-t border-line">
+                    {matches.map((t) => {
+                      const checked = doneNames.has(t)
+                      return (
+                        <li key={t}>
+                          <label className="flex cursor-pointer items-start gap-3 px-3 py-2 hover:bg-sage/40">
+                            <input
+                              type="checkbox"
+                              className="mt-0.5 h-4 w-4 accent-olive"
+                              checked={checked}
+                              onChange={() =>
+                                checked
+                                  ? unmark({ name: t })
+                                  : markDone({ sectionId: s.id, name: t, doneOn: today })
+                              }
+                            />
+                            <span className={`text-xs ${checked ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                              {t}
+                            </span>
+                          </label>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </Panel>
     </div>
   )
 }
