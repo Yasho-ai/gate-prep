@@ -2,7 +2,7 @@ import { action } from './_generated/server'
 import { api } from './_generated/api'
 import { v } from 'convex/values'
 
-// Tells TypeScript that Convex provides process.env at runtime (the key stays on the server)
+// Convex provides process.env at runtime, so the key stays on the server
 declare const process: { env: Record<string, string | undefined> }
 
 export const summarizeFile = action({
@@ -19,7 +19,7 @@ export const summarizeFile = action({
     const mime = blob.type || 'application/pdf'
 
     const res = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
       {
         method: 'POST',
         headers: {
